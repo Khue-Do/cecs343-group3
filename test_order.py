@@ -25,17 +25,20 @@ def order_services():
 
 def test_canceling_order_releases_seat_for_another_purchase():
     _db, orders = setup_services()
-    first = orders.purchase(
-        "ana@example.com", "EVT-104", 1, {}, order_ref="ORD-1001", seats=["A1"]
-    )
-    canceled = orders.cancel("ana@example.com", "ORD-1001")
-    second = orders.purchase(
-        "ben@example.com", "EVT-104", 1, {}, order_ref="ORD-1002", seats=["A1"]
-    )
+    try:
+        first = orders.purchase(
+            "ana@example.com", "EVT-104", 1, {}, order_ref="ORD-1001", seats=["A1"]
+        )
+        canceled = orders.cancel("ana@example.com", "ORD-1001")
+        second = orders.purchase(
+            "ben@example.com", "EVT-104", 1, {}, order_ref="ORD-1002", seats=["A1"]
+        )
 
-    assert first["order"]["status"] == "confirmed"
-    assert canceled["message"] == "Order ORD-1001 canceled"
-    assert second["order"]["status"] == "confirmed"
+        assert first["order"]["status"] == "confirmed"
+        assert canceled["message"] == "Order ORD-1001 canceled"
+        assert second["order"]["status"] == "confirmed"
+    finally:
+        db.close()
 
 
 def test_sold_seat_cannot_be_purchased_by_another_customer():
@@ -137,6 +140,16 @@ def test_successful_retry_issues_one_order_and_updates_inventory_once():
         seats=["A1"],
         idempotency_key="PAY-1001"
     )
+    inventory_check = orders.purchase(
+        "ben@example.com",
+        "EVT-104",
+        1,
+        {},
+        order_ref="ORD-1002",
+    )
+
+    assert inventory_check["message"] == "Order not created"
+    assert inventory_check["detail"] == "Ticket count: 0"
 
     assert first["order"] is None
     assert first["tickets"] == []
