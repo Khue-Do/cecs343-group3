@@ -24,7 +24,7 @@ def order_services():
         db.close()
 
 def test_canceling_order_releases_seat_for_another_purchase():
-    _db, orders = setup_services()
+    db, orders = setup_services()
     try:
         first = orders.purchase(
             "ana@example.com", "EVT-104", 1, {}, order_ref="ORD-1001", seats=["A1"]
