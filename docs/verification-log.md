@@ -7,7 +7,7 @@ Not verified : tickets are removed from database accurately [moderate]
 
 ## PR #66 2026-11-22 @Khue-Do
 Requested: ChatGPT. Update test_order.py to add unit tests for payment and ticket inventory integrity
-Generated: 75 lines, add and update coverage for declined and pending payments, successful retries, duplicate requests, and inventory counts
+Generated: 71 lines, add and update coverage for declined and pending payments, successful retries, duplicate requests, and inventory counts
 Claimed: The tests pass
 Verified: run with pytest
 Not verified: Behavior in the deployed web app or with a live payment gateway. [moderate]
