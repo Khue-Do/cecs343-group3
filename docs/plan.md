@@ -14,9 +14,12 @@
 | Close Issue #20, **Payment and ticket transaction integrity**: satisfy every acceptance criterion with tests; ensure it has a merged referencing PR, unit and route/API tests, and review comment if generated code was merged. | Issue #19, if its acceptance criteria depend on inventory consistency | ✓ |
 | Close Issue #21, **Accessibility**: satisfy every acceptance criterion with tests; ensure it has a merged referencing PR, unit and route/API tests, and review comment if generated code was merged. | None stated | |
 | Close Issue #8, **Payment Processing Page with Records**: satisfy every acceptance criterion with tests; ensure it has a merged referencing PR, unit and route/API tests, and review comment if generated code was merged. | Payment processing, if required by its acceptance criteria | |
+New:
+| Close Issue #72, **Only Allow Logged-In Users to Create Events**: satisfy every acceptance criterion with tests; ensure it has a merged referencing PR. | Issue #9, account creation and login | Implement and test the Create Event button on the Profile page. | Issue #9 | Implement and test access to the event creation form for logged-in users. | Issue #9 | Implement and test event publishing for logged-in users. | Event creation form | Implement and test that logged-out users cannot access the form or publish events. | None | |
+| Close Issue #73, **Require Ticket Quantity When Publishing an Event**: satisfy every acceptance criterion with tests; ensure it has a merged referencing PR. | Issue #72, event creation |Implement and test that ticket quantity is required when publishing an event. | Event creation form |Implement and test that ticket quantity must be greater than zero. | Ticket quantity validation | |
 
 
-**Feature Issues:** #7, #8, #9, #10, #17, #19, #20, #21.
+**Feature Issues:** #7, #8, #9, #10, #17, #19, #20, #21, #72, #73.
 
 For **each** of those Issues:
 
@@ -88,6 +91,11 @@ M3:
 
  Hours left: 21 
  Hours we have: 0
+
+M4:
+ #21 tyler                  2
+ #72 leanne                 2
+ #73 gabriel                3
  
 The risks:
 1. Capacity mismatch. The plan has required work but says there are zero hours available. Vanessa must mark each planned task must, should, or could, then cut could tasks from the bottom until the list fits the available capacity. She should not remove a milestone requirement.
