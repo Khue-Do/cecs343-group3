@@ -114,6 +114,7 @@ def test_profile_hides_unpublished_events(tmp_path):
         "Harbor Lights",
         "2026-11-14",
         "40",
+        ticket_count=1,
         event_id="EVT-104",
         status="unpublished",
     )
@@ -122,6 +123,7 @@ def test_profile_hides_unpublished_events(tmp_path):
 	"Cedar Room",
 	"2026-11-15",
 	"25",
+	ticket_count=1,
 	event_id="EVT-105",
     )
 
@@ -156,11 +158,41 @@ def test_issue_7_publisher_submission_displays_saved_event_in_list(tmp_path):
     assert b"$25.00" in response.data
 
 
+def test_publish_route_rejects_missing_or_zero_ticket_quantity(tmp_path):
+    app, _sent = make_app(tmp_path)
+    client = app.test_client()
+    event_fields = {"name": "Jazz Night", "date": "2026-11-14", "ticket_price": "25"}
+
+    missing = client.post("/events/publish", data=event_fields)
+    zero = client.post("/events/publish", data={**event_fields, "ticket_count": "0"})
+
+    assert b"Enter a ticket quantity" in missing.data
+    assert b"Enter a ticket quantity of at least 1" in zero.data
+    assert app.extensions["events"].list_events() == []
+
+
+def test_publish_route_saves_50_available_tickets(tmp_path):
+    app, _sent = make_app(tmp_path)
+
+    response = app.test_client().post(
+        "/events/publish",
+        data={
+            "name": "Jazz Night", "date": "2026-11-14", "ticket_price": "25",
+            "ticket_count": "50",
+        },
+    )
+
+    assert response.status_code == 302
+    published = app.extensions["events"].list_events()[0]
+    assert published["ticket_count"] == 50
+
+
 def test_unpublished_and_missing_price_events_render_without_a_price(tmp_path):
     app, _sent = make_app(tmp_path)
     db = app.extensions["ticketing_db"]
     app.extensions["events"].publish_event(
-        "Harbor Lights", "2026-11-14", "40", event_id="EVT-104", status="unpublished"
+        "Harbor Lights", "2026-11-14", "40", ticket_count=1,
+        event_id="EVT-104", status="unpublished"
     )
     with db:
         db.execute(

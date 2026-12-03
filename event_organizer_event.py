@@ -20,7 +20,7 @@ class EventOrganizerEvent:
         *,
         venue="",
         time="",
-        ticket_count=0,
+        ticket_count=None,
         status="published",
         event_id=None,
     ):
@@ -40,12 +40,14 @@ class EventOrganizerEvent:
         except InvalidOperation:
             return {"message": "Enter a number for the ticket price"}
 
+        if ticket_count is None or not str(ticket_count).strip():
+            return {"message": "Enter a ticket quantity"}
         try:
             count = int(ticket_count)
-            if count < 0:
-                raise ValueError
+            if count < 1:
+                return {"message": "Enter a ticket quantity of at least 1"}
         except (TypeError, ValueError):
-            return {"message": "Enter a valid ticket count"}
+            return {"message": "Enter a valid ticket quantity"}
 
         event_id = event_id or f"EVT-{secrets.token_hex(4).upper()}"
         try:
