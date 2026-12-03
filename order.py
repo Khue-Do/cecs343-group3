@@ -17,6 +17,7 @@ from database import initialize_database
 
 class OrderService:
     STATUSES = {"pending", "confirmed", "canceled", "refunded", "expired"}
+    ACCEPTED_CARD_ENDINGS = frozenset({"1010", "2010", "3010"})
 
     def __init__(self, connection, payment_processor, code_generator=None):
         self._db = connection
@@ -414,3 +415,11 @@ class OrderService:
     @staticmethod
     def _new_order_ref():
         return f"ORD-{secrets.token_hex(4).upper()}"
+
+    @classmethod
+    def approve_card_ending(cls, payment_method, _amount=None):
+        """Approve payment only for the accepted card endings."""
+        if not isinstance(payment_method, dict):
+            return False
+        last_four = str(payment_method.get("last_four", "")).strip()
+        return last_four in cls.ACCEPTED_CARD_ENDINGS

@@ -1,3 +1,17 @@
+## PR #71 2026-12-02 @vanessagarciacruz
+Requested : Claude. Update order.py and web_app.py to allow 1010, 2010, and 3010 for payment card endings\
+Generated : 16 lines, allow payment for certain card endings\
+Claimed : the payment goes through\
+Verified : tested with web app and user was able to buy tickets\
+Not verified : tickets are removed from database accurately [moderate]
+
+## PR #63 2026-11-22 @tylerlay
+Requested : ChatGPT. Add tests for all six acceptance criteria of Issue #10 in test_web_app.py  
+Generated : 124 lines, added and updated route/API-level tests for ticket history, event filtering, unpublished events, missing prices, and service timeouts  
+Claimed : All acceptance criteria are covered and tests pass  
+Verified : Ran individual tests and the full pytest suite with 49 tests passing. CI passed.  
+Not verified : Behavior in a deployed web application. [moderate]
+
 ## PR #61 2026-11-22 @vanessagarciacruz
 Requested : Claude. Update test_ticket_purchaser_account.py to implement tests for acceptance criteria\
 Generated : 145 lines, helper functions and a test for each criteria\
