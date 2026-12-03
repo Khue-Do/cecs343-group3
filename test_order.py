@@ -24,18 +24,21 @@ def order_services():
         db.close()
 
 def test_canceling_order_releases_seat_for_another_purchase():
-    _db, orders = setup_services()
-    first = orders.purchase(
-        "ana@example.com", "EVT-104", 1, {}, order_ref="ORD-1001", seats=["A1"]
-    )
-    canceled = orders.cancel("ana@example.com", "ORD-1001")
-    second = orders.purchase(
-        "ben@example.com", "EVT-104", 1, {}, order_ref="ORD-1002", seats=["A1"]
-    )
+    db, orders = setup_services()
+    try:
+        first = orders.purchase(
+            "ana@example.com", "EVT-104", 1, {}, order_ref="ORD-1001", seats=["A1"]
+        )
+        canceled = orders.cancel("ana@example.com", "ORD-1001")
+        second = orders.purchase(
+            "ben@example.com", "EVT-104", 1, {}, order_ref="ORD-1002", seats=["A1"]
+        )
 
-    assert first["order"]["status"] == "confirmed"
-    assert canceled["message"] == "Order ORD-1001 canceled"
-    assert second["order"]["status"] == "confirmed"
+        assert first["order"]["status"] == "confirmed"
+        assert canceled["message"] == "Order ORD-1001 canceled"
+        assert second["order"]["status"] == "confirmed"
+    finally:
+        db.close()
 
 
 def test_sold_seat_cannot_be_purchased_by_another_customer():
@@ -98,8 +101,10 @@ def test_pending_payment_is_saved_without_issuing_or_reserving_tickets():
     ).fetchone()[0] is None
 
 
+
 def test_successful_retry_issues_one_order_and_updates_inventory_once():
     db, _orders = setup_services()
+
     outcomes = iter([False, True])
     charges = []
 
@@ -108,26 +113,66 @@ def test_successful_retry_issues_one_order_and_updates_inventory_once():
         return next(outcomes)
 
     orders = OrderService(
-        db, processor, code_generator=iter(["JZ-1042"]).__next__
-    )
-    first = orders.purchase(
-        "maya@example.com", "EVT-104", 1, {}, order_ref="ORD-1001", seats=["A1"]
-    )
-    second = orders.purchase(
-        "maya@example.com", "EVT-104", 1, {}, order_ref="ORD-1001", seats=["A1"]
-    )
-    repeated_success = orders.purchase(
-        "maya@example.com", "EVT-104", 1, {}, order_ref="ORD-1001", seats=["A1"]
+        db, processor,
+        code_generator=iter(["JZ-1042"]).__next__
     )
 
+    # First payment fails
+    first = orders.purchase(
+        "maya@example.com", "EVT-104", 1, {},
+        order_ref="ORD-1001",
+        seats=["A1"],
+        idempotency_key="PAY-1001"
+    )
+
+    # Retry with the same key succeeds
+    second = orders.purchase(
+        "maya@example.com", "EVT-104", 1, {},
+        order_ref="ORD-1001",
+        seats=["A1"],
+        idempotency_key="PAY-1001"
+    )
+
+    # Repeated successful request must not create duplicates
+    repeated = orders.purchase(
+        "maya@example.com", "EVT-104", 1, {},
+        order_ref="ORD-1001",
+        seats=["A1"],
+        idempotency_key="PAY-1001"
+    )
+
+
     assert first["order"] is None
+    assert first["tickets"] == []
     assert second["message"] == "Order confirmed"
-    assert repeated_success["order"]["order_ref"] == "ORD-1001"
-    assert len(repeated_success["tickets"]) == 1
+    assert len(second["tickets"]) == 1
+    assert repeated["order"]["order_ref"] == "ORD-1001"
+    assert len(repeated["tickets"]) == 1
+
+    # Only two payment attempts should occur
     assert len(charges) == 2
-    assert db.execute("SELECT COUNT(*) FROM orders").fetchone()[0] == 1
-    assert db.execute("SELECT COUNT(*) FROM tickets WHERE status = 'valid'").fetchone()[0] == 1
-    assert db.execute("SELECT COUNT(*) FROM payment_attempts").fetchone()[0] == 2
+
+    # Exactly one order
+    assert db.execute(
+        "SELECT COUNT(*) FROM orders"
+    ).fetchone()[0] == 1
+
+    # Exactly one valid ticket
+    assert db.execute(
+        "SELECT COUNT(*) FROM tickets WHERE status = 'valid'"
+    ).fetchone()[0] == 1
+
+    # Exactly one seat reservation
+    assert db.execute(
+        "SELECT COUNT(*) FROM event_seats "
+        "WHERE order_ref = 'ORD-1001'"
+    ).fetchone()[0] == 1
+
+    # Exactly two payment attempts
+    assert db.execute(
+        "SELECT COUNT(*) FROM payment_attempts "
+        "WHERE idempotency_key = 'PAY-1001'"
+    ).fetchone()[0] == 2
 
 
 def test_second_cancellation_and_missing_order_messages():
