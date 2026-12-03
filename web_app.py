@@ -48,7 +48,7 @@ def create_app(
     db.row_factory = None
     if send_email is None:
         send_email = lambda to, subject, body: print(f"\n--- email to {to}: {subject} ---\n{body}\n")
-    payment_processor = payment_processor or (lambda _method, _amount: False)
+    payment_processor = payment_processor or OrderService.approve_card_ending
     events = EventOrganizerEvent(db)
     accounts = AccountSignup(db, send_email, "http://localhost:5000")
     tickets = TicketPurchaseService(db, payment_processor, ticket_code_generator)
@@ -293,6 +293,7 @@ def create_app(
             for event in listed
         ) + "</ul>" if listed else "<p>No events found</p>"
         body += '<form method="get"><label for="date">Search events by date</label><input id="date" name="date" type="date"><button>Search</button></form>'
+        body += '<a href="/events/publish"><h3>Create an Event</h3></a>'
         return page("Your profile", body)
 
     @app.get("/orders/new")
