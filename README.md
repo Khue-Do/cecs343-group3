@@ -57,5 +57,11 @@ If we publish this project, MIT license requires us to keep the copyright notice
 ## Coverage
 Last CI run: 87% (command: `pytest --cov=. --cov-report=term`) 
 
-## Running: In codespace:
+## Running Instructions:
+(In a new codespace:)
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pytest
 python web_app.py
+##Then open the app in browser using the pop up notification
