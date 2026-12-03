@@ -3,7 +3,7 @@ Requested : Claude. Update order.py and web_app.py to allow 1010, 2010, and 3010
 Generated : 16 lines, allow payment for certain card endings\
 Claimed : the payment goes through\
 Verified : tested with web app and user was able to buy tickets\
-Not verified : tickets are removed from database accurately
+Not verified : tickets are removed from database accurately [moderate]
 
 ## PR #63 2026-11-22 @tylerlay
 Requested : ChatGPT. Add tests for all six acceptance criteria of Issue #10 in test_web_app.py  
