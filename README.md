@@ -1,8 +1,7 @@
 # cecs343-group3
 
-
-
-Ticket Purchasing Web Application. The application would act as the distribution website for events. The event organizers would opt in to use the platform to distribute their event. The event goers[...]
+Ticket Purchasing Web Application. The application would act as the distribution website for events.
+It is for event organizers to sell tickets to their events and ticket purchasers to search for events and buy tickets. 
 
 ##
 
@@ -57,11 +56,10 @@ If we publish this project, MIT license requires us to keep the copyright notice
 ## Coverage
 Last CI run: 87% (command: `pytest --cov=. --cov-report=term`) 
 
-## Running Instructions:
-(In a new codespace:)
+## Running Instructions in a new Codespace:
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m pytest
 python web_app.py
-##Then open the app in browser using the pop up notification
+##Then open the app in browser using the pop up notification or Ports tab
