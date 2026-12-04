@@ -1,4 +1,4 @@
-"""Route/API-level tests for Issues #7, #9, #10, #17, #19, and accessibility basics."""
+"""Route/API-level tests for Issues #7, #9, #10, #17, #19, #72, and accessibility basics."""
 
 import re
 
@@ -17,6 +17,11 @@ def make_app(tmp_path):
     )
     app.config.update(TESTING=True)
     return app, sent
+
+
+def sign_in(client, email="maya@example.com"):
+    with client.session_transaction() as state:
+        state["email"] = email
 
 
 def test_signup_route_shows_field_error_associated_with_email(tmp_path):
@@ -144,7 +149,9 @@ def test_profile_hides_unpublished_events(tmp_path):
 
 def test_issue_7_publisher_submission_displays_saved_event_in_list(tmp_path):
     app, _sent = make_app(tmp_path)
-    response = app.test_client().post(
+    client = app.test_client()
+    sign_in(client, "publisher@example.com")
+    response = client.post(
         "/events/publish",
         data={
             "name": "Jazz Night", "date": "2026-11-14", "ticket_price": "25.00",
@@ -158,9 +165,70 @@ def test_issue_7_publisher_submission_displays_saved_event_in_list(tmp_path):
     assert b"$25.00" in response.data
 
 
+def test_issue_72_logged_in_user_can_create_event_from_profile(tmp_path):
+    app, _sent = make_app(tmp_path)
+    client = app.test_client()
+    sign_in(client)
+
+    profile = client.get("/profile")
+    assert profile.status_code == 200
+    assert b"Create Event" in profile.data
+
+    form = client.get("/events/publish")
+    assert form.status_code == 200
+    assert b'<label for="name">Event name</label>' in form.data
+
+    response = client.post(
+        "/events/publish",
+        data={
+            "name": "Jazz Night",
+            "venue": "The Blue Room",
+            "date": "2026-11-01",
+            "time": "7:00 PM",
+            "ticket_price": "25.00",
+            "ticket_count": "1",
+        },
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+    assert b"Jazz Night" in response.data
+    assert b"2026-11-01" in response.data
+    assert b"$25.00" in response.data
+    saved_event = app.extensions["events"].list_events()[0]
+    assert saved_event["venue"] == "The Blue Room"
+    assert saved_event["time"] == "7:00 PM"
+    assert saved_event["ticket_count"] == 1
+
+
+def test_issue_72_anonymous_user_cannot_open_form_or_publish_event(tmp_path):
+    app, _sent = make_app(tmp_path)
+    client = app.test_client()
+
+    form = client.get("/events/publish")
+    submission = client.post(
+        "/events/publish",
+        data={
+            "name": "Unauthorized Event",
+            "venue": "The Blue Room",
+            "date": "2026-11-01",
+            "time": "7:00 PM",
+            "ticket_price": "25.00",
+            "ticket_count": "1",
+        },
+    )
+
+    assert form.status_code == 302
+    assert form.headers["Location"].endswith("/login")
+    assert submission.status_code == 302
+    assert submission.headers["Location"].endswith("/login")
+    assert app.extensions["events"].list_events() == []
+
+
 def test_publish_route_rejects_missing_or_zero_ticket_quantity(tmp_path):
     app, _sent = make_app(tmp_path)
     client = app.test_client()
+    sign_in(client)
     event_fields = {"name": "Jazz Night", "date": "2026-11-14", "ticket_price": "25"}
 
     missing = client.post("/events/publish", data=event_fields)
@@ -173,8 +241,10 @@ def test_publish_route_rejects_missing_or_zero_ticket_quantity(tmp_path):
 
 def test_publish_route_saves_50_available_tickets(tmp_path):
     app, _sent = make_app(tmp_path)
+    client = app.test_client()
+    sign_in(client)
 
-    response = app.test_client().post(
+    response = client.post(
         "/events/publish",
         data={
             "name": "Jazz Night", "date": "2026-11-14", "ticket_price": "25",
@@ -474,7 +544,9 @@ def test_order_screen_shows_saved_payment_details(tmp_path):
 
 def test_event_pages_have_semantic_landmarks_labels_and_keyboard_focus_style(tmp_path):
     app, _sent = make_app(tmp_path)
-    response = app.test_client().get("/events/publish")
+    client = app.test_client()
+    sign_in(client)
+    response = client.get("/events/publish")
 
     assert b"<main id=\"main\">" in response.data
     assert b"<nav aria-label=\"Main navigation\">" in response.data
@@ -490,7 +562,12 @@ def test_event_pages_have_semantic_landmarks_labels_and_keyboard_focus_style(tmp
 
 def test_accessible_text_and_focus_colors_meet_contrast_thresholds(tmp_path):
     app, _sent = make_app(tmp_path)
-    html = app.test_client().get("/events/publish").get_data(as_text=True)
+    client = app.test_client()
+
+    with client.session_transaction() as state:
+        state["email"] = "maya@example.com"
+
+    html = client.get("/events/publish").get_data(as_text=True)
 
     def luminance(color):
         channels = [int(color[index:index + 2], 16) / 255 for index in (1, 3, 5)]

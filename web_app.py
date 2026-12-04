@@ -196,6 +196,8 @@ def create_app(
 
     @app.post("/events/publish")
     def publish_event():
+        if not session.get("email"):
+            return redirect(url_for("login_page"))
         result = events.publish_event(
             request.form.get("name"),
             request.form.get("date"),
@@ -210,6 +212,8 @@ def create_app(
 
     @app.get("/events/publish")
     def publish_event_form():
+        if not session.get("email"):
+            return redirect(url_for("login_page"))
         body = _FORM.format(
             fields=(
                 '<label for="name">Event name</label><input id="name" name="name" aria-required="true">'
@@ -293,7 +297,7 @@ def create_app(
             for event in listed
         ) + "</ul>" if listed else "<p>No events found</p>"
         body += '<form method="get"><label for="date">Search events by date</label><input id="date" name="date" type="date"><button>Search</button></form>'
-        body += '<a href="/events/publish"><h3>Create an Event</h3></a>'
+        body += '<form method="get" action="/events/publish"><button type="submit">Create Event</button></form>'
         return page("Your profile", body)
 
     @app.get("/orders/new")

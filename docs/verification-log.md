@@ -1,3 +1,10 @@
+## PR #<76> 2026-12-04 @Weedle203
+Requested: ChatGPT. Implement Issue #72 on the updated `main` repository: let signed-in users open event creation from Profile and publish, while blocking anonymous form access and submissions.
+Generated: Updated `web_app.py` with session checks on the event form and publish routes, added a Create Event button to Profile, and updated `test_web_app.py` with logged-in publication and anonymous denial tests. Existing positive ticket-quantity behavior is preserved.
+Claimed: A signed-in user can publish an event from Profile with its ticket quantity; anonymous GET and POST requests redirect to login and do not publish.
+Verified: `python -m py_compile web_app.py test_web_app.py` passed; inspected route guards and test cases.
+Not verified: Pytest and Flask were unavailable in this environment, so the tests and Codespace workflow were not run. [moderate]
+
 ## PR #75 2026-12-03 @llarriva
 Requested: ChatGPT Work. Require a positive ticket quantity before event publication and save the submitted quantity with the event.
 Generated: About 63 added lines across `event_organizer_event.py`, `web_app.py`, `test_event_organizer_event.py`, and `test_web_app.py`; validation and form changes plus unit and route-level tests.
