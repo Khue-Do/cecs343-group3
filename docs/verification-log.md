@@ -1,3 +1,10 @@
+## PR #75 2026-12-03 @llarriva
+Requested: ChatGPT Work. Require a positive ticket quantity before event publication and save the submitted quantity with the event.
+Generated: About 63 added lines across `event_organizer_event.py`, `web_app.py`, `test_event_organizer_event.py`, and `test_web_app.py`; validation and form changes plus unit and route-level tests.
+Claimed: Events submitted without a quantity or with quantity 0 are rejected; quantity 50 was tested and is stored with the published event.
+Verified: Ran the full pytest suite in Codespaces; all 55 tests passed in 1.59 seconds. The new unit and route-level checks cover missing quantity, zero quantity, and saving quantity 50.
+Not verified: the final tagged `v1.0` release and other possible quantity values. [moderate]
+
 ## PR #71 2026-12-02 @vanessagarciacruz
 Requested : Claude. Update order.py and web_app.py to allow 1010, 2010, and 3010 for payment card endings\
 Generated : 16 lines, allow payment for certain card endings\

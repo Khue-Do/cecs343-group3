@@ -202,7 +202,7 @@ def create_app(
             request.form.get("ticket_price"),
             venue=request.form.get("venue", ""),
             time=request.form.get("time", ""),
-            ticket_count=request.form.get("ticket_count") or 0,
+            ticket_count=request.form.get("ticket_count"),
         )
         if result["message"] == "Event stored":
             return redirect(url_for("event_list"))
@@ -217,7 +217,7 @@ def create_app(
                 '<label for="ticket_price">Ticket price</label><input id="ticket_price" name="ticket_price" inputmode="decimal" aria-required="true">'
                 '<label for="venue">Venue</label><input id="venue" name="venue">'
                 '<label for="time">Time</label><input id="time" name="time">'
-                '<label for="ticket_count">Ticket count</label><input id="ticket_count" name="ticket_count" type="number" min="0">'
+                '<label for="ticket_count">Ticket quantity</label><input id="ticket_count" name="ticket_count" type="number" min="1" required aria-required="true">'
             ),
             submit="Publish event",
         )
