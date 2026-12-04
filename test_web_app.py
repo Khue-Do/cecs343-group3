@@ -562,7 +562,12 @@ def test_event_pages_have_semantic_landmarks_labels_and_keyboard_focus_style(tmp
 
 def test_accessible_text_and_focus_colors_meet_contrast_thresholds(tmp_path):
     app, _sent = make_app(tmp_path)
-    html = app.test_client().get("/events/publish").get_data(as_text=True)
+    client = app.test_client()
+
+    with client.session_transaction() as state:
+        state["email"] = "maya@example.com"
+
+    html = client.get("/events/publish").get_data(as_text=True)
 
     def luminance(color):
         channels = [int(color[index:index + 2], 16) / 255 for index in (1, 3, 5)]
