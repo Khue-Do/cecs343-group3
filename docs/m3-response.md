@@ -1,0 +1,3 @@
+- PR #69: Added the release0.9 branch
+- PR #69: Added release0.9 tag
+- PR #81: Added CHANGELOG file
