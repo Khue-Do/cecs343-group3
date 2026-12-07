@@ -54,12 +54,11 @@ SOFTWARE.
 If we publish this project, MIT license requires us to keep the copyright notice.
 
 ## Coverage
-Last CI run: 87% (command: `pytest --cov=. --cov-report=term`) 
+Last M3 CI run: 87% (command: `pytest --cov=. --cov-report=term`) 
+Latest M4 Actions CI run: 88% (52 tests passed) (Command: `pytest --cov=. --cov-report=term`)
 
-## Running Instructions in a new Codespace:
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
+
+## Running Tests and App Instructions (in a new Codespace):
 python -m pytest
 python web_app.py
 ##Then open the app in browser using the pop up notification or Ports tab
