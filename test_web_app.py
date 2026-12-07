@@ -583,5 +583,5 @@ def test_accessible_text_and_focus_colors_meet_contrast_thresholds(tmp_path):
 
     # WCAG AA normal text requires 4.5:1; the focus outline exceeds 3:1.
     assert all(contrast(color) >= 4.5 for color in ("#111111", "#0645ad", "#8b0000", "#075c24"))
-    assert contrast("#b54708") >= 3.0
-    assert "a:focus,button:focus,input:focus{outline:3px solid #b54708" in html
+    assert contrast("#0e7c7b") >= 3.0
+    assert "a:focus,button:focus,input:focus{outline:3px solid #0e7c7b" in html
