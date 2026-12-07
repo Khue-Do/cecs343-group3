@@ -13,6 +13,7 @@
 - PR #77: Update web app's user interface
 - PR #81: Add CHANGELOG with beta features to m3-feedback branch
 - PR #83: Add CHANGELOG to main
+- PR #84: Update CHANGELOG for v1.0
 
 ## Generated
 - PR #42: `ticket_purchaser_account.py` and `test_ticket_purchaser_account.py`, 63 lines
