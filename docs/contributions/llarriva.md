@@ -14,6 +14,7 @@
 - #69 Updated CI to include release branches for class 21.
 - #74 Added project run instructions and two issues to `plan.md`.
 - #75 Required a positive ticket quantity when publishing an event.
+- #79 Added demo.md, added current #coverage for M4, and revised #running instructions
 
 ## Generated
 
